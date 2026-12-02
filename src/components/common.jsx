@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { COLORS, SPECIAL, fkRaumKey, raumKey } from "../data.js";
 
 export const colorOf = (themen, thema) => {
@@ -148,6 +149,39 @@ export function TraineeChip({ t, themen, alert }) {
           <small>Gruppe {t.gruppe}</small>
         </span>
       </div>
+    </div>
+  );
+}
+
+// Masonry: Karten unterschiedlicher Höhe, jede kommt in die bisher kürzeste Spalte (Reihenfolge bleibt
+// grob erhalten). CSS-Spalten (column-width) balancieren nach Höhe und lassen bei einer sehr hohen,
+// unteilbaren Karte ganze Spalten leer.
+export function Masonry({ items, weight, render, minWidth, gap = 16, className }) {
+  const ref = useRef(null);
+  const [n, setN] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const calc = () => setN(Math.max(1, Math.floor((el.clientWidth + gap) / (minWidth + gap))));
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [minWidth, gap]);
+  const cols = Array.from({ length: n }, () => []);
+  const heights = Array(n).fill(0);
+  items.forEach((it) => {
+    const i = heights.indexOf(Math.min(...heights));
+    cols[i].push(it);
+    heights[i] += weight(it);
+  });
+  return (
+    <div ref={ref} className={className} style={{ gap }}>
+      {cols.map((col, i) => (
+        <div key={i} className="mcol" style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", gap }}>
+          {col.map(render)}
+        </div>
+      ))}
     </div>
   );
 }

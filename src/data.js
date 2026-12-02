@@ -99,4 +99,6 @@ export function saveState(state) {
   }
 }
 
-export const newId = (prefix) => prefix + Date.now() + Math.floor(Math.random() * 1000);
+// Eindeutig über alle Clients hinweg (Zeit + Zufall reichen bei gleichzeitigem Anlegen nicht sicher)
+export const newId = (prefix) =>
+  prefix + (globalThis.crypto?.randomUUID?.().replace(/-/g, "") ?? Date.now() + "" + Math.random().toString(36).slice(2));

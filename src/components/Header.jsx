@@ -75,7 +75,7 @@ export default function Header({ state, dispatch, onFinish, checked }) {
           onConfirm={resetDay}
           onCancel={() => setAskReset(false)}
         >
-          Möchten Sie wirklich alle Daten zurücksetzen? Alle Themen-Zuordnungen und Anwesenheiten gehen verloren.
+          Möchten Sie wirklich alle Daten zurücksetzen? Alle Themen-Zuordnungen und Anwesenheiten gehen verloren – für alle, die gerade mit der Seite arbeiten.
         </ConfirmDialog>
       )}
     </header>

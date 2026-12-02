@@ -92,7 +92,7 @@ export function reducer(s, a) {
     case "fk":
       return { ...s, fks: upd(s.fks, a.id, a.patch) };
     case "fkAdd":
-      return { ...s, fks: [...s.fks, { id: newId("f"), name: "Neu", thema: null, status: "anwesend" }] };
+      return { ...s, fks: [...s.fks, { id: a.id || newId("f"), name: "Neu", thema: null, status: "anwesend" }] };
     case "fkDel":
       return { ...s, fks: s.fks.filter((f) => f.id !== a.id) };
 
@@ -103,14 +103,18 @@ export function reducer(s, a) {
         ...s,
         trainees: [
           ...s.trainees,
-          { id: newId("t"), name: "Neu", gruppe: a.gruppe, thema: null, status: "anwesend" },
+          { id: a.id || newId("t"), name: "Neu", gruppe: a.gruppe, thema: null, status: "anwesend" },
         ],
       };
     case "trDel":
       return { ...s, trainees: s.trainees.filter((t) => t.id !== a.id) };
 
-    case "themaAdd":
-      return { ...s, themen: [...s.themen, `Neues Thema ${s.themen.length + 1}`] };
+    case "themaAdd": {
+      // erster noch freier Name (zwei Clients, die gleichzeitig ein Thema anlegen, erzeugen keine Duplikate)
+      let k = s.themen.length + 1;
+      while (s.themen.includes(`Neues Thema ${k}`)) k++;
+      return { ...s, themen: [...s.themen, `Neues Thema ${k}`] };
+    }
     case "themaRename": {
       const old = s.themen[a.index];
       const nu = a.name.trim();

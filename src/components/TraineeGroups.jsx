@@ -1,12 +1,17 @@
-import { Avatar, ThemaSelect, colorOf, unledTrainees } from "./common.jsx";
+import { Avatar, Masonry, ThemaSelect, colorOf, unledTrainees } from "./common.jsx";
 
 // Schritt 2: Jeder Trainee bekommt in seiner Gruppe ein Thema (oder Fehlt / Nicht bearbeitet / Anwesend)
 export default function TraineeGroups({ state, dispatch, checked }) {
   const unled = new Set((checked ? unledTrainees(state) : []).map((t) => t.id));
   const gruppen = [...new Set(state.trainees.map((t) => t.gruppe))];
   return (
-    <div className="groups">
-      {gruppen.map((g) => {
+    <Masonry
+      className="groups"
+      items={gruppen}
+      weight={(g) => 2 + state.trainees.filter((t) => t.gruppe === g).length}
+      minWidth={340}
+      gap={12}
+      render={(g) => {
         const members = state.trainees.filter((t) => t.gruppe === g);
         const done = members.filter((t) => t.status === "fehlt" || t.thema).length;
         return (
@@ -29,7 +34,7 @@ export default function TraineeGroups({ state, dispatch, checked }) {
             ))}
           </div>
         );
-      })}
-    </div>
+      }}
+    />
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FkChip, NameInput, TraineeChip, buildCards, colorOf } from "./common.jsx";
+import { FkChip, Masonry, NameInput, TraineeChip, buildCards, colorOf } from "./common.jsx";
 
 function TopicCard({ card, state, dispatch, checked }) {
   const { kind, thema, leaders, list, fkId, teil, raumKey } = card;
@@ -117,7 +117,7 @@ export default function TopicCards({ state, dispatch, checked }) {
 
   return (
     <>
-      <div className="grid">{cards.map(render)}</div>
+      <Masonry className="grid" items={cards} weight={(c) => c.weight} render={render} minWidth={300} gap={16} />
       <div className="print-cols">
         {cols.map((col, i) => (
           <div className="pcol" key={i}>
